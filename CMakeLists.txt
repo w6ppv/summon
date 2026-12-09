@@ -35,6 +35,6 @@ set_tests_properties(summon_tests PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscre
 # before it is packaged; a package installs the same files under /usr.
 include(GNUInstallDirs)
 install(TARGETS summon RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES share/summon.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES share/summon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES pkgbuild/summon.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES pkgbuild/summon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/summon)
