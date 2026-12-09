@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Summon
+Comment=Launch omp or Hermes with a model
+Exec=summon
+Icon=summon
+Terminal=false
+Categories=Utility;
+StartupWMClass=summon
