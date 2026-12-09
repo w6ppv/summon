@@ -18,6 +18,8 @@ ApplicationWindow {
     Material.background: theme.background
     Material.foreground: theme.foreground
 
+    // Type follows the desktop's text size, live.
+    font.pixelSize: theme.textSize
     // Polling stops while the window is inactive, and runs again on focus.
     onActiveChanged: backend.setWindowActive(active)
 

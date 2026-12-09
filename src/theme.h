@@ -20,11 +20,12 @@ class Theme : public QObject {
     Q_PROPERTY(QVariantMap colors READ colors NOTIFY changed)
     Q_PROPERTY(bool light READ light NOTIFY changed)
     Q_PROPERTY(int radius READ radius NOTIFY changed)
+    Q_PROPERTY(int textSize READ textSize NOTIFY changed)
 
 public:
     // Tests pass a temp directory, a fake hyprctl, and their own event socket.
     explicit Theme(const QString &currentDirectory = {}, QObject *parent = nullptr, const QString &hyprctl = {},
-                   const QString &hyprlandEvents = {});
+                   const QString &hyprlandEvents = {}, const QString &shellToml = {});
     ~Theme() override;
 
     QColor accent() const { return color("accent"); }
@@ -34,6 +35,7 @@ public:
     QVariantMap colors() const;
     bool light() const { return m_light; }
     int radius() const { return m_radius; }
+    int textSize() const { return m_textSize; }
 
     struct Palette {
         QHash<QString, QColor> colors;
@@ -46,6 +48,7 @@ signals:
 
 private:
     QColor color(const QString &key) const;
+    int readTextSize() const;
     void reload();
     void refreshRounding();
 
@@ -56,6 +59,8 @@ private:
     QTimer m_debounce;
     QString m_hyprctl;
     int m_radius = 0;
+    QString m_shellToml;
+    int m_textSize = 12;
     bool m_roundingAgain = false;
     QProcess m_roundingProcess;
     QTimer m_roundingTimeout;

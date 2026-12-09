@@ -257,7 +257,7 @@ private slots:
 
     void themeFallsBack() {
         QTemporaryDir dir;
-        Theme theme(dir.path());
+        Theme theme(dir.path(), nullptr, {}, {}, dir.path() + "/shell.toml");
         QCOMPARE(theme.accent(), QColor("#FFD60A"));
         QCOMPARE(theme.accentForeground(), QColor("black"));
         QVERIFY(!theme.light());
@@ -274,7 +274,7 @@ private slots:
                                                          "foreground = '#202020'\n"
                                                          "color1 = \"#aa0000\"\n"));
 
-        Theme theme(dir.path());
+        Theme theme(dir.path(), nullptr, {}, {}, dir.path() + "/shell.toml");
         QCOMPARE(theme.accent(), QColor("#112233"));
         QCOMPARE(theme.accentForeground(), QColor("white"));
         QCOMPARE(theme.background(), QColor("#fafafa"));
@@ -293,7 +293,7 @@ private slots:
         QVERIFY(events.listen(hypr.filePath("events.sock")));
 
         // Once on start, and once more when the event socket connects.
-        Theme theme(dir.path(), nullptr, command, events.fullServerName());
+        Theme theme(dir.path(), nullptr, command, events.fullServerName(), dir.path() + "/shell.toml");
         QTRY_VERIFY(events.hasPendingConnections());
         QLocalSocket *hyprland = events.nextPendingConnection();
         QTRY_COMPARE(lines(hypr.filePath("calls")), 2);
@@ -316,7 +316,7 @@ private slots:
         QTemporaryDir dir, hypr;
         const QString command = fakeHyprctl(hypr.path());
         QVERIFY(write(hypr.filePath("response.json"), "{\"int\":4}"));
-        Theme theme(dir.path(), nullptr, command, hypr.filePath("events.sock"));
+        Theme theme(dir.path(), nullptr, command, hypr.filePath("events.sock"), dir.path() + "/shell.toml");
         QTRY_COMPARE(theme.radius(), 4);
 
         QVERIFY(write(hypr.filePath("response.json"), "{\"int\":8}"));
@@ -324,6 +324,16 @@ private slots:
         QVERIFY(events.listen(hypr.filePath("events.sock")));
         QTRY_VERIFY_WITH_TIMEOUT(events.hasPendingConnections(), 5000);
         QTRY_COMPARE(theme.radius(), 8);
+    }
+
+    void themeFollowsTheTextSize() {
+        QTemporaryDir dir;
+        const QString shell = dir.path() + "/shell.toml";
+        write(shell, "[font]\nbase-size = 16\n");
+        Theme theme(dir.path(), nullptr, {}, {}, shell);
+        QCOMPARE(theme.textSize(), 16);
+        write(shell, "[font]\nbase-size = 20\n");
+        QTRY_COMPARE(theme.textSize(), 20);
     }
 
     void translatorFallsBackToEnglish() {
@@ -447,7 +457,7 @@ private slots:
         QTemporaryDir dir;
         Translator translator(dir.path() + "/language");
         QCoreApplication::installTranslator(&translator);
-        Theme theme(dir.path());
+        Theme theme(dir.path(), nullptr, {}, {}, dir.path() + "/shell.toml");
 
         QQmlApplicationEngine engine;
         QStringList warnings;

@@ -43,9 +43,11 @@ double luminance(const QColor &c) {
 
 } // namespace
 
-Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, const QString &hyprlandEvents)
+Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, const QString &hyprlandEvents,
+             const QString &shellToml)
     : QObject(parent),
-      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/omarchy/current" : directory) {
+      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/omarchy/current" : directory),
+      m_shellToml(shellToml.isEmpty() ? QDir::homePath() + "/.config/omarchy/shell.toml" : shellToml) {
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(80);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_debounce.start(); });
@@ -198,7 +200,7 @@ void Theme::reload() {
     while (!QFileInfo::exists(ancestor) && ancestor != "/")
         ancestor = QFileInfo(ancestor).absolutePath();
     QStringList candidates{ancestor, QFileInfo(ancestor).absolutePath(), m_directory,
-                           m_directory + "/theme", m_directory + "/theme/colors.toml"};
+                           m_directory + "/theme", m_directory + "/theme/colors.toml", m_shellToml};
     candidates.removeDuplicates();
     for (const auto &path : candidates)
         if (QFileInfo::exists(path))
@@ -206,9 +208,26 @@ void Theme::reload() {
 
     const Palette palette = readThemeColors(m_directory + "/theme/colors.toml");
     const bool light = palette.colors.isEmpty() ? false : palette.light;
-    if (palette.colors != m_colors || light != m_light) {
+    const int textSize = readTextSize();
+    if (palette.colors != m_colors || light != m_light || textSize != m_textSize) {
         m_colors = palette.colors;
         m_light = light;
+        m_textSize = textSize;
         emit changed();
     }
+}
+
+// The shell's [font] base-size, set by `omarchy display text size`, is the
+// desktop's text size the window follows; 12 is Omarchy's default.
+int Theme::readTextSize() const {
+    QFile file(m_shellToml);
+    if (!file.open(QIODevice::ReadOnly))
+        return 12;
+    static const QRegularExpression size(R"re(^\s*base-size\s*=\s*(\d+))re");
+    while (!file.atEnd()) {
+        const auto match = size.match(QString::fromUtf8(file.readLine()));
+        if (match.hasMatch())
+            return match.captured(1).toInt();
+    }
+    return 12;
 }
